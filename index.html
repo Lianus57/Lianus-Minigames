@@ -117,7 +117,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 <div class="head" id="games"><h2>Unsere Games</h2><span class="muted">3 spielbare Games</span></div>
 <section class="games">
 <article class="game"><div class="art" data-scene="obby"><span class="label">PLATTFORMER</span><span class="emoji"></span></div><div class="gamebody"><h3>SKYBOUND</h3><p>Spring über Lücken, weiche beweglichen Gefahren aus und erreiche das Ziel. Das Spiel ist bereits spielbar!</p><button onclick="launch('obby')">JETZT SPIELEN</button></div></article>
-<article class="game"><div class="art" data-scene="royale"><span class="label">BATTLE ARENA</span><span class="emoji"></span></div><div class="gamebody"><h3>FURY OPS</h3><p>Überlebe die Arena, weiche Drohnen aus, sammle Energie und werde Champion. Mit schrumpfender Zone!</p><button onclick="launch('royale')">JETZT SPIELEN</button></div></article>
+<article class="game"><div class="art" data-scene="royale"><span class="label">BATTLE ARENA</span><span class="emoji"></span></div><div class="gamebody"><h3>SHADOWZONE</h3><p>Überlebe die Arena, weiche Drohnen aus, sammle Energie und werde Champion. Mit schrumpfender Zone!</p><button onclick="launch('royale')">JETZT SPIELEN</button></div></article>
 <article class="game"><div class="art" data-scene="craft"><span class="label">SANDBOX · BUILDING</span><span class="emoji"></span></div><div class="gamebody"><h3>BLOCKWORLD</h3><p>Eine eigene Crafting-Welt: Blöcke abbauen, Materialien sammeln, Werkzeuge herstellen und deine eigene Welt bauen.</p><button onclick="launch('craft')">JETZT SPIELEN</button></div></article>
 </section>
 <section class="room" id="room"><h2>Community-Raum</h2><div class="muted">Raumcodes werden mit dem Online-Multiplayer-Update aktiviert.</div><div class="roomrow"><input id="nick" maxlength="16" placeholder="Spielername"><button onclick="makeRoom()">RAUM ERSTELLEN</button></div><div class="roomrow"><input id="code" maxlength="6" placeholder="Raumcode"><button class="alt" onclick="joinRoom()">BEITRETEN</button></div><p class="muted" id="roommsg">Aktuell ist der Spielmodus lokal spielbar. Online-Räume kommen als nächster Schritt.</p></section></main>
@@ -169,7 +169,7 @@ function launch(which){
   document.getElementById('royale3d').style.display='none';document.getElementById('canvaswrap').style.display='block';document.querySelector('.touch').style.display='';
   mode=which;
   document.getElementById('modal').classList.add('show');
-  document.getElementById('gametitle').textContent=which==='obby'?'SKYBOUND':which==='royale'?'FURY OPS':'BLOCKWORLD';
+  document.getElementById('gametitle').textContent=which==='obby'?'SKYBOUND':which==='royale'?'SHADOWZONE':'BLOCKWORLD';
   document.getElementById('gametype').textContent=which==='obby'?'PLATTFORMER · LEVEL 1':which==='royale'?'BATTLE ARENA · SURVIVAL':'SANDBOX · DEINE WELT';
   document.getElementById('objective').textContent=which==='obby'?'Sammle Sterne und erreiche das Portal!':which==='royale'?'Überlebe die Arena und sammle Energie!':'Baue Ressourcen ab und erschaffe deine Welt.';document.getElementById('placeBlock').style.display=which==='craft'?'inline-block':'none';document.getElementById('craftPlanks').style.display=which==='craft'?'inline-block':'none';document.getElementById('jump').textContent=which==='royale'?'FEUER':'SPRINGEN';
   document.getElementById('help').textContent=which==='obby'?'← → / A D bewegen · Leertaste springen.':'';
@@ -182,7 +182,7 @@ let royaleCleanup=null;
 async function startRoyale(){
   const host=document.getElementById('royale3d');
   host.style.display='block';document.getElementById('canvaswrap').style.display='none';
-  document.getElementById('gametitle').textContent='FURY OPS';
+  document.getElementById('gametitle').textContent='SHADOWZONE';
   document.getElementById('gametype').textContent='ISLAND ZERO · SOLO';
   document.getElementById('objective').textContent='Erkunde die Insel. Sammle Energie und bleib in der Zone.';
   document.getElementById('help').textContent='PC: WASD · Maus ziehen = umsehen · Klick = feuern · V = Perspektive wechseln. iPad/Handy: linker Stick = laufen · rechter Stick = zielen · FEUER · BOOST · Ansicht oben rechts wechseln.';
