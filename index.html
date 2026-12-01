@@ -405,18 +405,21 @@ async function startRoyale(){
       if(isTouch)return;
       if(e.button===2){e.preventDefault();drag={x:e.clientX,y:e.clientY,moved:false,button:2};return;}
       if(e.button!==0)return;
-      if(document.pointerLockElement===gameCanvas){shoot();return;}
-      drag={x:e.clientX,y:e.clientY,moved:false,button:0};
-      if(gameCanvas.requestPointerLock){try{const p=gameCanvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+      // Fire immediately on every left click; pointer lock is only for aiming.
+      shoot();
+      if(document.pointerLockElement!==gameCanvas){
+        drag={x:e.clientX,y:e.clientY,moved:false,button:0};
+        if(gameCanvas.requestPointerLock){try{const p=gameCanvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+      }
     });
     window.addEventListener('pointermove',onMouseMove);
-    const onPointerUp=e=>{if(!drag)return;if(!drag.moved&&drag.button===0&&document.pointerLockElement!==gameCanvas)shoot();drag=null;};
+    const onPointerUp=e=>{if(!drag)return;drag=null;};
     const onBlur=()=>{drag=null;};
     window.addEventListener('pointerup',onPointerUp);
     window.addEventListener('blur',onBlur);
     const onPointerLockChange=()=>{gameCanvas.style.cursor=document.pointerLockElement===gameCanvas?'none':'crosshair';};
     document.addEventListener('pointerlockchange',onPointerLockChange);
-    const onKey=e=>{if(mode!=='royale')return;if(e.code==='KeyV'){perspective=perspective==='third'?'first':'third';hero.group.visible=perspective==='third';viewBtn.textContent=perspective==='third'?'ANSICHT: THIRD PERSON':'ANSICHT: FIRST PERSON';}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();};
+    const onKey=e=>{if(mode!=='royale')return;if(e.code==='KeyV'){perspective=perspective==='third'?'first':'third';hero.group.visible=perspective==='third';viewBtn.textContent=perspective==='third'?'ANSICHT: THIRD PERSON':'ANSICHT: FIRST PERSON';}if(e.code==='Space'||e.code==='KeyF'){e.preventDefault();shoot();}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();};
     const offKey=e=>keys[e.code]=false;window.addEventListener('keydown',onKey);window.addEventListener('keyup',offKey);
     const stickArea=touch.querySelector('#rStickArea'),stick=touch.querySelector('#rStick');let stickPointer=null,aimPointer=null,boost=false,aimLastX=0,aimLastY=0;
     stickArea.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);updateStick(e);});
