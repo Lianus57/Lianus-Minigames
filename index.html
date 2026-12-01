@@ -116,7 +116,7 @@ async function startRoyale(){
     host.innerHTML='';host.style.cssText='display:block;position:relative;width:100%;height:min(68vh,680px);min-height:430px;border-radius:16px;overflow:hidden;background:#9bd5ed;touch-action:none';
     const W=host.clientWidth||900,H=host.clientHeight||560;
     const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5ed);scene.fog=new THREE.Fog(0x9bd5ed,105,260);
-    const camera=new THREE.PerspectiveCamera( sixty=68,W/H,.1,500);
+    const camera=new THREE.PerspectiveCamera(68,W/H,.1,500);
     const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(W,H);
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -180,9 +180,9 @@ async function startRoyale(){
     let yaw=0,pitch=.18,moveX=0,moveY=0,drag=null,fire=false,kills=0,energy=100,shield=100,zoneRadius=82,elapsed=0,dead=false,last=performance.now(),rafId=0;
     const raycaster=new THREE.Raycaster(),center=new THREE.Vector2(0,0);
     function shoot(){if(dead||energy<4)return;energy-=4;raycaster.setFromCamera(center,camera);const targets=bots.filter(b=>b.alive).map(b=>b.group);const hits=raycaster.intersectObjects(targets,true);if(hits.length){let obj=hits[0].object;let root=obj;while(root.parent&& !bots.some(b=>b.group===root))root=root.parent;const bot=bots.find(b=>b.group===root);if(bot){bot.hp-=35;bot.group.position.y+=.08;if(bot.hp<=0){bot.alive=false;bot.group.visible=false;kills++;document.getElementById('rKills').textContent=String(kills).padStart(2,'0');document.getElementById('rLeft').textContent=String(8-kills).padStart(2,'0');}}}}
-    renderer.domElement.addEventListener('pointerdown',e=>{if(isTouch)return;if(e.button===0){shoot();}else drag={x:e.clientX,y:e.clientY};});
-    renderer.domElement.addEventListener('pointermove',e=>{if(!isTouch&&drag){yaw-=(e.clientX-drag.x)*.004;pitch=Math.max(-.05,Math.min(.62,pitch+(e.clientY-drag.y)*.002));drag={x:e.clientX,y:e.clientY};}});
-    renderer.domElement.addEventListener('pointerup',()=>drag=null);
+    renderer.domElement.addEventListener('pointerdown',e=>{if(isTouch)return;drag={x:e.clientX,y:e.clientY,moved:false,button:e.button};});
+    renderer.domElement.addEventListener('pointermove',e=>{if(!isTouch&&drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;yaw-=dx*.004;pitch=Math.max(-.05,Math.min(.62,pitch+dy*.002));drag.x=e.clientX;drag.y=e.clientY;}});
+    renderer.domElement.addEventListener('pointerup',()=>{if(drag&&!drag.moved&&drag.button===0)shoot();drag=null;});
     const onKey=e=>{if(mode!=='royale')return;keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();};
     const offKey=e=>keys[e.code]=false;window.addEventListener('keydown',onKey);window.addEventListener('keyup',offKey);
     const stickArea=touch.querySelector('#rStickArea'),stick=touch.querySelector('#rStick');let stickPointer=null;
