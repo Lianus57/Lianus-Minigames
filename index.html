@@ -66,7 +66,7 @@ const games=[
 {id:'color',name:'COLOR POP',cat:'Puzzle',tag:'MATCH PUZZLE',symbol:'✿',cls:'a12',desc:'Verbinde gleichfarbige Felder und räume das Brett.',help:'Gleiche benachbarte Farben antippen.'}
 ];
 const cats=['Alle','Arcade','Racing','Puzzle','Sport','Kreativ','Geschick'];
-let category='Alle',favorites=new Set(JSON.parse(get('lm_favs','[]'))),showFav=false,current=null,engine=null,raf=0,keys=new Set(),pointer={x:0,y:0,down:false};
+let category='Alle',favorites=new Set(JSON.parse(get('lm_favs','[]'))),showFav=false,current=null,engine=null,raf=0,keys=new Set(),pointer={x:0,y:0,down:false},touchStart=null;
 function get(k,d){try{return localStorage.getItem(k)||d}catch{return d}}
 function set(k,v){try{localStorage.setItem(k,String(v))}catch{}}
 function record(id,n){let old=+(get('lm_record_'+id,'0'));if(n>old)set('lm_record_'+id,Math.floor(n))}
@@ -85,8 +85,8 @@ function act(a){if(!engine)return;if(engine.action)engine.action(a)}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys.add(k);if(k===' '&&engine)act('jump')});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 $('#canvas').addEventListener('pointermove',e=>{const r=$('#canvas').getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;if(engine&&engine.move)engine.move(pointer.x,pointer.y)});
-$('#canvas').addEventListener('pointerdown',e=>{const r=$('#canvas').getBoundingClientRect();pointer.down=true;pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;if(engine&&engine.tap)engine.tap(pointer.x,pointer.y)});
-$('#canvas').addEventListener('pointerup',()=>pointer.down=false);
+$('#canvas').addEventListener('pointerdown',e=>{const r=$('#canvas').getBoundingClientRect();pointer.down=true;pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;touchStart={x:pointer.x,y:pointer.y};if(engine&&engine.tap)engine.tap(pointer.x,pointer.y)});
+$('#canvas').addEventListener('pointerup',()=>{if(touchStart&&current&&current.id==='merge'&&engine){const dx=pointer.x-touchStart.x,dy=pointer.y-touchStart.y;if(Math.max(Math.abs(dx),Math.abs(dy))>24)act(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))}touchStart=null;pointer.down=false});
 $('#start').onclick=()=>start();
 function start(){stop();$('#overlay').classList.add('hidden');$('#mode').textContent='PLAYING';const canvas=$('#canvas'),ctx=canvas.getContext('2d'),stage=$('#stage');const o={ctx,canvas,w:0,h:0,score:0,alive:true,last:0,resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);ctx.setTransform(d,0,0,d,0,0);this.w=r.width;this.h=r.height}};o.resize();const resize=()=>o.resize();window.addEventListener('resize',resize);o.clean=()=>window.removeEventListener('resize',resize);o.setScore=(n,extra)=>{o.score=n;$('#score').textContent='SCORE '+String(Math.floor(n)).padStart(4,'0');if(extra)$('#extra').textContent=extra};o.finish=(msg)=>{if(!o.alive)return;o.alive=false;record(current.id,o.score);$('#mode').textContent='FINISHED';$('#overlayTitle').textContent='GUT GESPIELT!';$('#overlayText').textContent=msg+' Dein Ergebnis: '+Math.floor(o.score)+'.';$('#start').textContent='NOCHMAL SPIELEN ↗';$('#overlay').classList.remove('hidden')};
 const tick=t=>{if(engine!==o||!o.alive)return;let dt=Math.min((t-(o.last||t))/16.67,2);o.last=t;if(o.update)o.update(dt);ctx.clearRect(0,0,o.w,o.h);if(o.draw)o.draw();raf=requestAnimationFrame(tick)};engine=o;
