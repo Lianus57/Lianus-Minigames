@@ -72,6 +72,33 @@ input{background:#07111f;border-color:#2b4667}footer{margin-top:30px;background:
 #modal.show{align-items:flex-start}.box{margin:auto;max-height:calc(100dvh - 26px);overflow:auto}
 .hud span{padding:8px 11px;background:#142b45;border:1px solid #34516e;border-radius:9px}
 @media(max-width:700px){.hero{min-height:0;padding:29px 20px}.hero:before,.hero:after{opacity:.23;right:-50px}.art{height:175px}.game{min-height:0}.game p{min-height:0}.box{max-height:calc(100dvh - 10px)}.hud{gap:5px}.hud span{font-size:11px;padding:7px}}
+
+/* VISUAL UPGRADE 0.4 — cinematic arcade presentation */
+body{background:radial-gradient(ellipse at 12% 18%,#163f6a55,transparent 34%),radial-gradient(ellipse at 88% 38%,#402b7750,transparent 34%),linear-gradient(180deg,#050a14,#081426 55%,#050b16);}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.24;background-image:radial-gradient(1px 1px at 8% 18%,#c9edff 99%,transparent),radial-gradient(1px 1px at 72% 13%,#c9edff 99%,transparent),radial-gradient(2px 2px at 42% 72%,#77bfff 99%,transparent),radial-gradient(1px 1px at 91% 83%,#c9edff 99%,transparent);background-size:230px 190px,310px 260px,270px 220px,190px 240px;}
+.hero{background:radial-gradient(ellipse at 76% 75%,#237cc855,transparent 36%),linear-gradient(115deg,#112c4b 0%,#0b172b 58%,#171d3b 100%);box-shadow:0 28px 90px #0008,inset 0 1px #ffffff12;}
+.hero:before{animation:heroFloat 8s ease-in-out infinite;}
+.hero:after{animation:heroSpin 28s linear infinite;}
+@keyframes heroFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
+@keyframes heroSpin{to{rotate:405deg}}
+.game{overflow:hidden;backdrop-filter:blur(8px);}
+.art{isolation:isolate;transform:translateZ(0);}
+.art:before{animation:artDrift 9s ease-in-out infinite;}
+.art .emoji{animation:artHover 4.2s ease-in-out infinite;}
+.art[data-scene="obby"]{background:radial-gradient(ellipse at 50% 110%,#1bd6ff88,transparent 48%),radial-gradient(ellipse at 15% 15%,#9c8bff33,transparent 45%),linear-gradient(145deg,#193c70,#101329 75%);}
+.art[data-scene="royale"]{background:radial-gradient(ellipse at 50% 100%,#ffb44c88,transparent 48%),radial-gradient(ellipse at 80% 10%,#ff6c7933,transparent 44%),linear-gradient(145deg,#1b3d64,#21152f 85%);}
+.art[data-scene="craft"]{background:radial-gradient(ellipse at 50% 100%,#8de45b88,transparent 50%),radial-gradient(ellipse at 80% 8%,#b5e8ff33,transparent 45%),linear-gradient(145deg,#1d5b55,#13262d 85%);}
+.art[data-scene="obby"]:after{background:linear-gradient(180deg,transparent 36%,#07111d99),repeating-linear-gradient(120deg,transparent 0 34px,#8be8ff0a 35px 36px);}
+.art[data-scene="royale"]:after{background:linear-gradient(180deg,transparent 36%,#07111d99),radial-gradient(ellipse at 50% 80%,#ffbd6230,transparent 50%);}
+.art[data-scene="craft"]:after{background:linear-gradient(180deg,transparent 36%,#07111d99),repeating-linear-gradient(45deg,transparent 0 30px,#c5ffb00a 31px 32px);}
+@keyframes artHover{0%,100%{transform:translateY(4px)}50%{transform:translateY(-8px)}}
+@keyframes artDrift{0%,100%{transform:rotate(35deg) translateY(0)}50%{transform:rotate(42deg) translateY(-8px)}}
+.game:hover .art .emoji{filter:drop-shadow(0 0 18px #65caff88);}
+.gamebody{background:linear-gradient(180deg,#142743e8,#0b1526);}
+.game button{position:relative;overflow:hidden;}
+.game button:after{content:"";position:absolute;inset:-50% auto -50% -35%;width:25%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffff66,transparent);transition:left .55s;}
+.game button:hover:after{left:120%;}
+@media(prefers-reduced-motion:reduce){.hero:before,.hero:after,.art:before,.art .emoji{animation:none!important;}}
 </style></head><body>
 <header><div class="logo">LIANUS <span>MINIGAMES</span></div><div class="tag">COMMUNITY ARCADE</div></header>
 <main><section class="hero"><div class="eyebrow">PLAY TOGETHER · COMPETE · HAVE FUN</div><h1>Dein nächstes<br><span style="color:var(--blue)">Game startet hier.</span></h1><p>Starte mit Neon Obby. Danach kommen ein eigener Battle-Royale-Shooter und eine offene Block-Welt zum Bauen und Erkunden.</p><div class="actions"><button onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">ARENA AUSWÄHLEN ↓</button><button class="alt" onclick="document.getElementById('room').scrollIntoView({behavior:'smooth'})">RAUMCODE</button></div></section>
@@ -100,6 +127,8 @@ function draw(){
  }
  for(let i=0;i<18;i++){let x=((i*97-camera*.12)%w+w)%w,hh=55+(i*37)%95;ctx.fillStyle=i%2?'#203d66':'#193454';ctx.fillRect(x,300-hh,48,hh);ctx.fillStyle='#56caff33';for(let yy=315-hh;yy<295;yy+=14)for(let xx=x+8;xx<x+42;xx+=13)ctx.fillRect(xx,yy,4,5);}
  ctx.fillStyle='#8fe4ff';ctx.globalAlpha=.7;for(let i=0;i<40;i++){let x=(i*173-camera*.22)%w;if(x<0)x+=w;ctx.beginPath();ctx.arc(x,(i*71)%250,1.3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ // Soft drifting light motes and atmospheric bloom
+ for(let i=0;i<22;i++){const x=(i*149+performance.now()*.012*(i%3+1))%w,y=80+(i*83)%270+Math.sin(performance.now()*.001+i)*9;ctx.globalAlpha=.18+(i%4)*.08;ctx.fillStyle=mode==='obby'?'#9aeaff':mode==='lava'?'#ffb56b':'#b8eaff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,y,1.2+(i%3)*.65,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowBlur=0;
  ctx.save();ctx.translate(-camera,0);
  if(mode==='lava'){let lg=ctx.createLinearGradient(0,370,0,430);lg.addColorStop(0,'#ffb34e');lg.addColorStop(.4,'#f04c37');lg.addColorStop(1,'#721f3d');ctx.fillStyle=lg;ctx.fillRect(camera,375,1900,65);for(let i=0;i<30;i++){ctx.fillStyle='#ffd47788';ctx.fillRect(camera+i*70,380+(i%3)*8,34,4);}}
  if(mode==='obby'){ctx.fillStyle='#55f0c0';ctx.shadowColor='#55f0c0';ctx.shadowBlur=18;ctx.fillRect(830,250,5,100);ctx.shadowBlur=0;ctx.fillStyle='#d9fff3';ctx.beginPath();ctx.moveTo(835,252);ctx.lineTo(868,264);ctx.lineTo(835,278);ctx.fill();ctx.font='900 11px system-ui';ctx.fillText('CHECKPOINT',790,238);}
