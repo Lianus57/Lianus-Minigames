@@ -116,6 +116,8 @@ function joinRoom(){const c=document.getElementById('code').value.trim().toUpper
 
 let extraRAF=0, shooter=null, craft=null, pointer={x:0,y:0};
 function launch(which){
+  if(royaleCleanup){royaleCleanup();royaleCleanup=null;}
+  document.getElementById('royale3d').style.display='none';document.getElementById('canvaswrap').style.display='block';document.querySelector('.touch').style.display='';
   mode=which;
   document.getElementById('modal').classList.add('show');
   document.getElementById('gametitle').textContent=which==='obby'?'Neon Obby':which==='royale'?'LIANUS Royale':'LIANUS Craft';
@@ -296,7 +298,7 @@ async function startRoyale(){
     }
     rafId=requestAnimationFrame(tick);
     royaleCleanup=()=>{cancelAnimationFrame(rafId);window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',offKey);window.removeEventListener('resize',resize);window.removeEventListener('pointermove',onMouseMove);window.removeEventListener('pointerup',onPointerUp);window.removeEventListener('blur',onBlur);document.removeEventListener('pointerlockchange',onPointerLockChange);if(document.pointerLockElement===gameCanvas&&document.exitPointerLock)document.exitPointerLock();renderer.dispose();host.innerHTML='';host.style.display='none';document.getElementById('canvaswrap').style.display='block';document.querySelector('.touch').style.display='';document.getElementById('placeBlock').style.display='';document.getElementById('craftPlanks').style.display='';};
-  }catch(err){host.innerHTML='<div style="padding:24px;color:white">3D konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</div>';console.error(err);}
+  }catch(err){host.innerHTML='<div style="padding:24px;color:white">3D konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</div>';host.style.display='block';document.getElementById('canvaswrap').style.display='none';document.querySelector('.touch').style.display='';document.getElementById('placeBlock').style.display='none';document.getElementById('craftPlanks').style.display='none';console.error(err);}
 }
 function startCraft(){
   const W=90,H=18,S=32;let world=Array.from({length:H},()=>Array(W).fill(0)),heights=[];
