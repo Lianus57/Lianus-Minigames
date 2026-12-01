@@ -24,6 +24,9 @@
 </section>
 <section id="play"><div class="playTop"><button class="back" onclick="backToHub()">← HUB</button><div class="playName"><small>LIANUS ORIGINALS</small><span id="modeName">SHADOWZONE</span></div><button class="back" onclick="restart()">↻ RESET</button></div><div class="stage" id="stage"><div class="hud"><span id="score">SCORE 000</span><span id="best">BEST 000</span></div><div class="status" id="status">READY</div><div class="screen" id="screen"><div><div class="eyebrow">GAME READY</div><h2 id="screenTitle">SHADOWZONE</h2><p id="screenText">Betritt die Arena und sammle Energieziele. Beweg dich mit WASD und klicke zum Abfeuern eines Energieimpulses.</p><button class="primary" onclick="startGame()">SPIEL STARTEN　↗</button></div></div></div><div class="controls" id="controls"><button data-key="left">◀</button><button data-key="up">▲</button><button data-key="down">▼</button><button data-key="right">▶</button><button id="action">PULSE ●</button></div><p class="hint" id="hint">WASD / Pfeiltasten: bewegen　·　Mausklick: Energieimpuls　·　ESC: zurück zum Hub</p></section>
 </main>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
