@@ -272,12 +272,28 @@ async function startRoyale(){
     const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(5,24,16),new THREE.MeshBasicMaterial({color:0xffe0a1}));sunDisc.position.set(-105,58,-155);scene.add(sunDisc);
     const glow=new THREE.PointLight(0xffd49a,32,150,2);glow.position.copy(sunDisc.position);scene.add(glow);
     // Stylized hero with animated limbs and a readable silhouette.
-    function makeHero(primary,accent){const g=new THREE.Group();const torso=cube(1.15,1.55,.62,primary);torso.position.y=2.25;torso.castShadow=true;torso.receiveShadow=true;g.add(torso);
-      const chest=cube(.88,.72,.18,accent);chest.position.set(0,2.43,.39);g.add(chest);const chestPlate=cube(.96,.25,.2,mats.dark);chestPlate.position.set(0,2.88,.35);g.add(chestPlate);for(let pouch=-1;pouch<=1;pouch++){const pouchBox=cube(.22,.3,.22,mats.gold);pouchBox.position.set(pouch*.3,2.08,.43);g.add(pouchBox);}const belt=cube(1.12,.18,.66,mats.dark);belt.position.y=1.62;g.add(belt);const badge=cube(.25,.25,.08,mats.gold);badge.position.set(0,1.63,.39);g.add(badge);
-      const head=sphere(.43,mats.white);head.position.y=3.45;head.castShadow=true;g.add(head);const helmet=sphere(.52,mats.dark);helmet.position.set(0,3.72,0);helmet.scale.set(1,.62,1);g.add(helmet);const helmetRim=cube(.88,.12,.76,mats.gold);helmetRim.position.set(0,3.57,0);g.add(helmetRim);const visor=cube(.66,.2,.12,accent);visor.position.set(0,3.48,.43);g.add(visor);const visorLine=cube(.42,.035,.025,mats.white);visorLine.position.set(0,3.5,.5);g.add(visorLine);
-      const pack=cube(.82,1.05,.42,mats.dark);pack.position.set(0,2.36,-.5);g.add(pack);const packTop=cube(.9,.2,.48,mats.gold);packTop.position.set(0,2.88,-.5);g.add(packTop);const packLight=cube(.34,.3,.08,accent);packLight.position.set(0,2.42,-.73);g.add(packLight);
-      const arms=[],legs=[];for(let side of [-1,1]){const shoulder=cube(.62,.42,.68,primary);shoulder.position.set(side*.78,2.82,0);shoulder.rotation.z=side*.12;g.add(shoulder);const shoulderMark=cube(.38,.09,.7,accent);shoulderMark.position.set(side*.78,3.02,0);g.add(shoulderMark);const arm=cube(.34,1.15,.38,primary);arm.position.set(side*.78,2.25,0);arm.userData.pivotY=2.78;arm.castShadow=true;g.add(arm);arms.push(arm);const glove=cube(.38,.3,.4,mats.dark);glove.position.set(side*.8,1.63,.02);g.add(glove);const leg=cube(.48,1.1,.52,mats.dark);leg.position.set(side*.3,.75,0);leg.castShadow=true;g.add(leg);const thigh=cube(.5,.42,.56,primary);thigh.position.set(side*.3,1.12,.02);g.add(thigh);legs.push(leg);const knee=cube(.34,.3,.12,accent);knee.position.set(side*.3,.83,.27);g.add(knee);const boot=cube(.52,.25,.72,mats.dark);boot.position.set(side*.3,.18,.12);g.add(boot);}
-      const glow=sphere(.18,accent);glow.position.set(0,2.25,.4);g.add(glow);return {group:g,arms,legs};}
+    function makeHero(primary,accent){
+ const g=new THREE.Group(),skin=mat(0xc58f6d,.92),dark=mat(0x26323a,.96),boots=mat(0x171d22,.88),metal=mat(0x59636a,.55,.35);
+ const ell=(x,y,z,sx,sy,sz,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
+ const limb=(x,y,z,r1,r2,len,m,rot=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,12),m);o.position.set(x,y,z);o.rotation.z=rot;o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
+ // Rounded human silhouette with layered tactical clothing and equipment.
+ ell(0,2.25,0,.62,.82,.34,primary);ell(0,2.35,.245,.49,.63,.18,dark);ell(0,2.55,.37,.43,.43,.12,primary);
+ for(let p=-1;p<=1;p++){const q=cube(.22,.28,.17,dark);q.position.set(p*.29,2.02,.43);g.add(q);}
+ const belt=cube(.98,.15,.48,boots);belt.position.set(0,1.63,0);g.add(belt);
+ limb(0,3.02,0,.17,.17,.3,skin);ell(0,3.42,.015,.34,.43,.31,skin);ell(-.35,3.4,0,.07,.12,.08,skin);ell(.35,3.4,0,.07,.12,.08,skin);
+ ell(0,3.72,-.015,.4,.28,.36,dark);const brim=cube(.82,.09,.58,metal);brim.position.set(0,3.61,.12);g.add(brim);
+ const visor=cube(.48,.075,.035,mat(0x172b37,.28,.45));visor.position.set(0,3.48,.3);g.add(visor);
+ const pack=cube(.62,.85,.3,dark);pack.position.set(0,2.35,-.34);g.add(pack);const packTop=cube(.5,.2,.34,metal);packTop.position.set(0,2.83,-.34);g.add(packTop);
+ const arms=[],legs=[];
+ for(let side of [-1,1]){
+  ell(side*.66,2.72,0,.29,.31,.29,primary);const arm=limb(side*.72,2.25,0,.2,.24,.82,primary,side*.08);ell(side*.74,1.86,.015,.19,.2,.2,dark);ell(side*.74,1.68,.06,.15,.17,.14,boots);arms.push(arm);
+  ell(side*.29,1.35,0,.25,.46,.27,dark);const leg=limb(side*.29,.78,0,.18,.2,.68,dark);ell(side*.29,.42,.015,.19,.18,.2,dark);
+  const boot=cube(.36,.22,.58,boots);boot.position.set(side*.29,.17,.12);g.add(boot);const knee=cube(.31,.28,.12,metal);knee.position.set(side*.29,1.02,.24);g.add(knee);legs.push(leg);
+ }
+ const patch=cube(.2,.17,.035,accent);patch.position.set(-.69,2.76,.27);g.add(patch);
+ const radio=cube(.18,.32,.13,metal);radio.position.set(.49,2.6,-.04);g.add(radio);const antenna=limb(.52,2.94,-.04,.018,.018,.38,metal);
+ return {group:g,arms,legs};
+}
     const hero=makeHero(mats.blue,mats.cyan);scene.add(hero.group);hero.group.position.set(0,terrainHeightAt(0,42)+.12,42);
     const bots=[];for(let i=0;i<7;i++){const h=makeHero(i%2?mats.red:mats.gold,mats.white);const bx=Math.sin(i*8)*65,bz=Math.cos(i*8)*65;h.group.position.set(bx,terrainHeightAt(bx,bz)+.12,bz);scene.add(h.group);bots.push({...h,hp:100,alive:true,phase:i*2});}
     const enemyShots=[];const enemyShotMat=new THREE.MeshBasicMaterial({color:0xff9a62});const enemyShotGeo=new THREE.SphereGeometry(.22,8,8);
