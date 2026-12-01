@@ -106,7 +106,7 @@ async function startRoyale(){
   document.getElementById('gametitle').textContent='LIANUS ROYALE';
   document.getElementById('gametype').textContent='ISLAND ZERO · SOLO';
   document.getElementById('objective').textContent='Erkunde die Insel. Sammle Energie und bleib in der Zone.';
-  document.getElementById('help').textContent='PC: WASD bewegen · Maus ziehen zum Zielen · Klick = Feuern. iPad/Handy: linker Stick = Laufen · rechter Stick = Kamera/Zielen · FEUER = Schießen · BOOST = Sprint.';
+  document.getElementById('help').textContent='PC: WASD · Maus ziehen = umsehen · Klick = feuern · V = Perspektive wechseln. iPad/Handy: linker Stick = laufen · rechter Stick = zielen · FEUER · BOOST · Ansicht oben rechts wechseln.';
   document.querySelector('.touch').style.display='none';
   document.getElementById('placeBlock').style.display='none';document.getElementById('craftPlanks').style.display='none';
   document.getElementById('time').textContent='DROP IN · ISLAND ZERO';
@@ -173,6 +173,12 @@ async function startRoyale(){
     const ui=document.createElement('div');ui.style.cssText='position:absolute;inset:0;pointer-events:none;color:white;font:700 12px system-ui;text-shadow:0 2px 6px #00101e;';
     ui.innerHTML='<div style="position:absolute;top:14px;left:14px;padding:12px 15px;background:#071727c9;border:1px solid #ffffff35;border-radius:12px"><div style="font-size:10px;letter-spacing:2px;color:#7fe4ff">LIANUS STUDIOS</div><div style="font-size:21px;font-weight:1000;letter-spacing:1px">ISLAND ZERO</div><div style="font-size:10px;color:#d4e7f2">SOLO · TRAINING ISLAND</div></div><div style="position:absolute;top:14px;right:14px;padding:11px 15px;background:#071727c9;border:1px solid #ffffff35;border-radius:12px;text-align:right"><div style="font-size:10px;color:#8ce7ff;letter-spacing:1px">PLAYERS LEFT</div><b id="rLeft" style="font-size:24px">08</b><div style="font-size:10px;color:#d7e7f2">ELIMS <span id="rKills">00</span></div></div><div style="position:absolute;bottom:15px;left:15px;width:210px;padding:12px;background:#071727d9;border:1px solid #ffffff35;border-radius:12px"><div style="display:flex;justify-content:space-between"><span>SHIELD</span><b id="rShield">100</b></div><div style="height:8px;background:#294357;border-radius:9px;margin:5px 0 9px;overflow:hidden"><div id="rShieldBar" style="height:100%;width:100%;background:linear-gradient(90deg,#14b9ff,#8cecff)"></div></div><div style="display:flex;justify-content:space-between"><span>ENERGY</span><b id="rEnergy">100</b></div><div style="height:8px;background:#294357;border-radius:9px;margin-top:5px;overflow:hidden"><div id="rEnergyBar" style="height:100%;width:100%;background:linear-gradient(90deg,#20d58b,#a1f7c7)"></div></div></div><div style="position:absolute;bottom:15px;right:15px;padding:11px 14px;background:#071727d9;border:1px solid #ffffff35;border-radius:12px;text-align:right"><div style="font-size:10px;color:#8ce7ff">SAFE AREA</div><b id="rZone" style="font-size:20px">82 m</b></div><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:23px;font-weight:300">+</div>';
     host.appendChild(ui);
+    let perspective='third';
+    const viewBtn=document.createElement('button');
+    viewBtn.textContent='ANSICHT: THIRD PERSON';
+    viewBtn.style.cssText='position:absolute;right:14px;top:148px;z-index:9;background:#123452ee;color:#eaf8ff;border:1px solid #78cfff;padding:10px 13px;border-radius:10px;font:900 11px system-ui;letter-spacing:.5px;pointer-events:auto';
+    host.appendChild(viewBtn);
+    viewBtn.addEventListener('click',()=>{perspective=perspective==='third'?'first':'third';viewBtn.textContent=perspective==='third'?'ANSICHT: THIRD PERSON':'ANSICHT: FIRST PERSON';hero.group.visible=perspective==='third';});
     const exit=document.createElement('button');exit.textContent='✕';exit.style.cssText='position:absolute;right:14px;top:90px;z-index:9;background:#071727dd;color:white;border:1px solid #ffffff55;padding:9px 13px;pointer-events:auto';exit.onclick=()=>stopGame();host.appendChild(exit);
     const touch=document.createElement('div');touch.style.cssText='position:absolute;inset:0;pointer-events:none;display:none';touch.innerHTML='<div style="position:absolute;left:18px;bottom:18px;color:#d9f4ff;font:900 10px Arial;letter-spacing:2px;text-shadow:0 2px 5px #000">MOVE</div><div id="rStickArea" style="position:absolute;left:18px;bottom:34px;width:150px;height:150px;border-radius:50%;background:#061a2dcc;border:2px solid #9edfff88;box-shadow:0 8px 30px #00101d88;pointer-events:auto;touch-action:none"><div id="rStick" style="position:absolute;left:48px;top:48px;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#e5fbff,#42a9ff);border:2px solid white;box-shadow:0 3px 14px #0008"></div></div><div style="position:absolute;right:18px;bottom:18px;color:#d9f4ff;font:900 10px Arial;letter-spacing:2px;text-shadow:0 2px 5px #000">AIM</div><div id="rAimArea" style="position:absolute;right:18px;bottom:34px;width:150px;height:150px;border-radius:50%;background:#061a2dcc;border:2px solid #9edfff88;box-shadow:0 8px 30px #00101d88;pointer-events:auto;touch-action:none"><div id="rAim" style="position:absolute;left:48px;top:48px;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#fff1d8,#ff9b35);border:2px solid white;box-shadow:0 3px 14px #0008"></div></div><button id="rFire" style="position:absolute;right:178px;bottom:48px;width:76px;height:76px;border-radius:50%;background:linear-gradient(145deg,#ff765d,#d92e3e);color:white;font-weight:1000;border:3px solid #ffd4ce;box-shadow:0 5px 20px #0008;pointer-events:auto">FEUER</button><button id="rBoost" style="position:absolute;right:178px;bottom:136px;width:76px;height:46px;border-radius:14px;background:linear-gradient(145deg,#35d9ff,#0876cf);color:white;font-weight:1000;border:2px solid #c8f6ff;pointer-events:auto">BOOST</button>';
     host.appendChild(touch);
@@ -183,7 +189,7 @@ async function startRoyale(){
     renderer.domElement.addEventListener('pointerdown',e=>{if(isTouch)return;drag={x:e.clientX,y:e.clientY,moved:false,button:e.button};});
     renderer.domElement.addEventListener('pointermove',e=>{if(!isTouch&&drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;yaw-=dx*.004;pitch=Math.max(-.05,Math.min(.62,pitch+dy*.002));drag.x=e.clientX;drag.y=e.clientY;}});
     renderer.domElement.addEventListener('pointerup',()=>{if(drag&&!drag.moved&&drag.button===0)shoot();drag=null;});
-    const onKey=e=>{if(mode!=='royale')return;keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();};
+    const onKey=e=>{if(mode!=='royale')return;if(e.code==='KeyV'){perspective=perspective==='third'?'first':'third';hero.group.visible=perspective==='third';viewBtn.textContent=perspective==='third'?'ANSICHT: THIRD PERSON':'ANSICHT: FIRST PERSON';}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();};
     const offKey=e=>keys[e.code]=false;window.addEventListener('keydown',onKey);window.addEventListener('keyup',offKey);
     const stickArea=touch.querySelector('#rStickArea'),stick=touch.querySelector('#rStick');let stickPointer=null,aimPointer=null,boost=false,aimLastX=0,aimLastY=0;
     stickArea.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);updateStick(e);});
@@ -207,7 +213,18 @@ async function startRoyale(){
       const speed=boost?16:10;hero.group.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*right)*speed*dt;hero.group.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*right)*speed*dt;
       hero.group.position.x=Math.max(-91,Math.min(91,hero.group.position.x));hero.group.position.z=Math.max(-91,Math.min(91,hero.group.position.z));
       if(Math.abs(forward)+Math.abs(right)>.05){hero.group.rotation.y=yaw+Math.atan2(right,forward);hero.legs.forEach((l,i)=>l.rotation.x=Math.sin(elapsed*10+i*Math.PI)*.55);hero.arms.forEach((a,i)=>a.rotation.x=Math.sin(elapsed*10+i*Math.PI)*.25);}else{hero.legs.forEach(l=>l.rotation.x*=.8);hero.arms.forEach(l=>l.rotation.x*=.8);}
-      const target=new THREE.Vector3(hero.group.position.x,2.4,hero.group.position.z);const dist=8.5;camera.position.set(target.x+Math.sin(yaw)*dist,target.y+3.1+pitch*4,target.z+Math.cos(yaw)*dist);camera.lookAt(target.x-Math.sin(yaw)*2,target.y+pitch*2,target.z-Math.cos(yaw)*2);
+      const target=new THREE.Vector3(hero.group.position.x,2.4,hero.group.position.z);
+      if(perspective==='first'){
+        const eye=new THREE.Vector3(hero.group.position.x,3.35,hero.group.position.z);
+        camera.position.copy(eye);
+        camera.rotation.order='YXZ';
+        camera.rotation.y=yaw;
+        camera.rotation.x=-pitch;
+      }else{
+        const dist=8.5;
+        camera.position.set(target.x+Math.sin(yaw)*dist,target.y+3.1+pitch*4,target.z+Math.cos(yaw)*dist);
+        camera.lookAt(target.x-Math.sin(yaw)*2,target.y+pitch*2,target.z-Math.cos(yaw)*2);
+      }
       bots.forEach((b,i)=>{if(!b.alive)return;const dx=hero.group.position.x-b.group.position.x,dz=hero.group.position.z-b.group.position.z,d=Math.hypot(dx,dz);if(d>3){b.group.position.x+=dx/d*dt*(1.3+i%3*.25);b.group.position.z+=dz/d*dt*(1.3+i%3*.25);b.group.rotation.y=Math.atan2(dx,dz);b.legs.forEach((l,j)=>l.rotation.x=Math.sin(elapsed*6+b.phase+j*Math.PI)*.35);}if(d<2.1)shield=Math.max(0,shield-dt*7);});
       if(elapsed>15)zoneRadius=Math.max(18,82-(elapsed-15)*.35);zone.scale.setScalar(zoneRadius/82);const outside=Math.hypot(hero.group.position.x,hero.group.position.z)>zoneRadius;if(outside)shield=Math.max(0,shield-dt*4);
       pickups.forEach(p=>{p.rotation.y+=dt*1.4;p.position.y=1.1+Math.sin(elapsed*2+p.position.x)*.22;if(p.visible&&p.position.distanceTo(hero.group.position)<2.2){p.visible=false;energy=Math.min(100,energy+18);shield=Math.min(100,shield+8);}});
