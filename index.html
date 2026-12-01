@@ -60,7 +60,6 @@ let royaleCleanup=null;
 async function startRoyale(){
   const host=document.getElementById('royale3d');host.style.display='block';
   document.getElementById('canvaswrap').style.display='none';
-  document.getElementById('touch').style.display='none';
   document.getElementById('help').textContent='WASD bewegen · Maus umsehen · Linksklick Energieblaster · Q Schutzwand · ESC Maus lösen.';
   document.getElementById('score').textContent='LEBEN 100 · ENERGIE 12 · KOs 0';
   document.getElementById('time').textContent='MATCH STARTET';
@@ -70,7 +69,7 @@ async function startRoyale(){
     host.innerHTML='';
     const W=host.clientWidth||850,H=430;
     const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.FogExp2(0x9bc9e8,.0032);
-    const camera=new THREE.PerspectiveCamera( sixty=66,W/H,.1,420);
+    const camera=new THREE.PerspectiveCamera(66,W/H,.1,420);
     const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.setSize(W,H);
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
