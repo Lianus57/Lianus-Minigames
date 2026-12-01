@@ -186,9 +186,28 @@ async function startRoyale(){
     let yaw=0,pitch=.18,moveX=0,moveY=0,drag=null,fire=false,kills=0,energy=100,shield=100,zoneRadius=82,elapsed=0,dead=false,last=performance.now(),rafId=0;
     const raycaster=new THREE.Raycaster(),center=new THREE.Vector2(0,0);
     function shoot(){if(dead||energy<4)return;energy-=4;raycaster.setFromCamera(center,camera);const targets=bots.filter(b=>b.alive).map(b=>b.group);const hits=raycaster.intersectObjects(targets,true);if(hits.length){let obj=hits[0].object;let root=obj;while(root.parent&& !bots.some(b=>b.group===root))root=root.parent;const bot=bots.find(b=>b.group===root);if(bot){bot.hp-=35;bot.group.position.y+=.08;if(bot.hp<=0){bot.alive=false;bot.group.visible=false;kills++;document.getElementById('rKills').textContent=String(kills).padStart(2,'0');document.getElementById('rLeft').textContent=String(8-kills).padStart(2,'0');}}}}
-    renderer.domElement.addEventListener('pointerdown',e=>{if(isTouch)return;drag={x:e.clientX,y:e.clientY,moved:false,button:e.button};});
-    renderer.domElement.addEventListener('pointermove',e=>{if(!isTouch&&drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;yaw-=dx*.004;pitch=Math.max(-.05,Math.min(.62,pitch+dy*.002));drag.x=e.clientX;drag.y=e.clientY;}});
-    renderer.domElement.addEventListener('pointerup',()=>{if(drag&&!drag.moved&&drag.button===0)shoot();drag=null;});
+    const gameCanvas=renderer.domElement;
+    gameCanvas.style.cursor='crosshair';
+    gameCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+    function rotateMouse(dx,dy){yaw-=dx*.0045;pitch=Math.max(-.12,Math.min(.78,pitch+dy*.0028));}
+    function onMouseMove(e){
+      if(mode!=='royale')return;
+      if(document.pointerLockElement===gameCanvas){rotateMouse(e.movementX||0,e.movementY||0);return;}
+      if(!isTouch&&drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;rotateMouse(dx,dy);drag.x=e.clientX;drag.y=e.clientY;}
+    }
+    gameCanvas.addEventListener('pointerdown',e=>{
+      if(isTouch)return;
+      if(e.button===2){e.preventDefault();drag={x:e.clientX,y:e.clientY,moved:false,button:2};return;}
+      if(e.button!==0)return;
+      if(document.pointerLockElement===gameCanvas){shoot();return;}
+      drag={x:e.clientX,y:e.clientY,moved:false,button:0};
+      if(gameCanvas.requestPointerLock){try{const p=gameCanvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+    });
+    window.addEventListener('pointermove',onMouseMove);
+    window.addEventListener('pointerup',e=>{if(!drag)return;if(!drag.moved&&drag.button===0&&document.pointerLockElement!==gameCanvas)shoot();drag=null;});
+    window.addEventListener('blur',()=>{drag=null;});
+    const onPointerLockChange=()=>{gameCanvas.style.cursor=document.pointerLockElement===gameCanvas?'none':'crosshair';};
+    document.addEventListener('pointerlockchange',onPointerLockChange);
     const onKey=e=>{if(mode!=='royale')return;if(e.code==='KeyV'){perspective=perspective==='third'?'first':'third';hero.group.visible=perspective==='third';viewBtn.textContent=perspective==='third'?'ANSICHT: THIRD PERSON':'ANSICHT: FIRST PERSON';}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();};
     const offKey=e=>keys[e.code]=false;window.addEventListener('keydown',onKey);window.addEventListener('keyup',offKey);
     const stickArea=touch.querySelector('#rStickArea'),stick=touch.querySelector('#rStick');let stickPointer=null,aimPointer=null,boost=false,aimLastX=0,aimLastY=0;
@@ -234,7 +253,7 @@ async function startRoyale(){
       renderer.render(scene,camera);rafId=requestAnimationFrame(tick);
     }
     rafId=requestAnimationFrame(tick);
-    royaleCleanup=()=>{cancelAnimationFrame(rafId);window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',offKey);window.removeEventListener('resize',resize);renderer.dispose();host.innerHTML='';host.style.display='none';document.getElementById('canvaswrap').style.display='block';document.querySelector('.touch').style.display='';document.getElementById('placeBlock').style.display='';document.getElementById('craftPlanks').style.display='';};
+    royaleCleanup=()=>{cancelAnimationFrame(rafId);window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',offKey);window.removeEventListener('resize',resize);window.removeEventListener('pointermove',onMouseMove);document.removeEventListener('pointerlockchange',onPointerLockChange);if(document.pointerLockElement===gameCanvas&&document.exitPointerLock)document.exitPointerLock();renderer.dispose();host.innerHTML='';host.style.display='none';document.getElementById('canvaswrap').style.display='block';document.querySelector('.touch').style.display='';document.getElementById('placeBlock').style.display='';document.getElementById('craftPlanks').style.display='';};
   }catch(err){host.innerHTML='<div style="padding:24px;color:white">3D konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</div>';console.error(err);}
 }
 function startCraft(){
