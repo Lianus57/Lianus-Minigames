@@ -146,14 +146,14 @@ async function startRoyale(){
     const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc9e8);scene.fog=new THREE.Fog(0x8bc9e8,125,310);
     const camera=new THREE.PerspectiveCamera(68,W/H,.1,500);
     const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(W,H);
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,(navigator.maxTouchPoints>0?1.5:1.8)));renderer.setSize(W,H);
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
     host.appendChild(renderer.domElement);
     const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
     const mats={grass:mat(0x4c9850),grass2:mat(0x75b95b),dirt:mat(0x79563b),sand:mat(0xd8c58e),rock:mat(0x777f82),wood:mat(0x795039),leaf:mat(0x28734b),leaf2:mat(0x4c9a55),blue:mat(0x168cff,.35,.15),cyan:mat(0x79e8ff,.25,.3),white:mat(0xe9f2ee),dark:mat(0x26394b),roof:mat(0x344c65),wall:mat(0xe1d6bd),red:mat(0xd76b50),gold:mat(0xffcf62,.3,.2)};
     const hemi=new THREE.HemisphereLight(0xdff5ff,0x59614a,2.45);scene.add(hemi);
-    const sun=new THREE.DirectionalLight(0xffe6bd,3.4);sun.position.set(-65,95,48);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.camera.left=-115;sun.shadow.camera.right=115;sun.shadow.camera.top=115;sun.shadow.camera.bottom=-115;scene.add(sun);
+    const sun=new THREE.DirectionalLight(0xffe6bd,3.4);sun.position.set(-65,95,48);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-115;sun.shadow.camera.right=115;sun.shadow.camera.top=115;sun.shadow.camera.bottom=-115;scene.add(sun);
     const sphere=(r,m)=>new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);
     const cube=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
     const terrainGeo=new THREE.PlaneGeometry(210,210,100,100);terrainGeo.rotateX(-Math.PI/2);
@@ -205,7 +205,7 @@ async function startRoyale(){
     modernPOI(-58,-42,16,13,10,mats.cyan);modernPOI(57,-42,17,14,12,mats.red);
     const hangar=new THREE.Group();const hangarBody=cube(23,9,17,steel);hangarBody.position.y=4.5;hangarBody.castShadow=true;hangar.add(hangarBody);const hangarRoof=cube(24,.8,18,steelLight);hangarRoof.position.y=9.2;hangar.add(hangarRoof);const hangarDoor=cube(13,7,.35,mat(0x152b40,.55,.35));hangarDoor.position.set(0,3.6,8.7);hangar.add(hangarDoor);for(let i=-5;i<=5;i+=2.5){const bar=cube(.22,6.6,.12,yellow);bar.position.set(i,3.6,8.92);hangar.add(bar);}hangar.position.set(0,0,-68);scene.add(hangar);obstacles.push({x:0,z:-68,w:23,d:17});
     const containerMats=[mat(0x1d6e91,.62,.35),mat(0x9b493c,.65,.25),mat(0x4c6578,.62,.35)];
-    for(let i=0;i<15;i++){const x=-72+(i%5)*7,z=49+Math.floor(i/5)*7;const c=cube(6,2.7,3.1,containerMats[i%3]);c.position.set(x,1.35,z);c.castShadow=true;c.receiveShadow=true;scene.add(c);for(let k=-2;k<=2;k++){const rib=cube(.1,2.5,.1,steelLight);rib.position.set(x+k*1.1,1.35,z+1.58);scene.add(rib);}}
+    for(let i=0;i<15;i++){const x=-72+(i%5)*7,z=49+Math.floor(i/5)*7;const c=cube(6,2.7,3.1,containerMats[i%3]);c.position.set(x,1.35,z);c.castShadow=true;c.receiveShadow=true;scene.add(c);obstacles.push({x,z,w:6,d:3.1});for(let k=-2;k<=2;k++){const rib=cube(.1,2.5,.1,steelLight);rib.position.set(x+k*1.1,1.35,z+1.58);scene.add(rib);}}
     for(let i=0;i<22;i++){const t=i/21,x=-73+t*146,z=10-Math.sin(t*Math.PI)*18;const dash=cube(2.4,.035,.22,stripe);dash.position.set(x,.22,z);dash.rotation.y=-.12;scene.add(dash);}
     for(let radius of [5.2,8.2]){const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.12,6,72),steelLight);ring.rotation.x=Math.PI/2;ring.position.set(0,.27,0);scene.add(ring);}
     for(let i=0;i<8;i++){const a=i*Math.PI/4,beacon=new THREE.Group(),stem=cube(.18,5,.18,steel);stem.position.y=2.5;beacon.add(stem);const glow=sphere(.48,new THREE.MeshStandardMaterial({color:0x5be2ff,emissive:0x1a9dff,emissiveIntensity:2}));glow.position.y=5.1;beacon.add(glow);beacon.position.set(Math.cos(a)*25,0,Math.sin(a)*25);scene.add(beacon);}
@@ -272,8 +272,7 @@ async function startRoyale(){
     function tick(now){if(mode!=='royale'||dead)return;const dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
       let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveY,right=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveX;
       const len=Math.hypot(forward,right)||1;forward/=len;right/=len;
-      const speed=boost?16:10;hero.group.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*right)*speed*dt;hero.group.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*right)*speed*dt;
-      hero.group.position.x=Math.max(-91,Math.min(91,hero.group.position.x));hero.group.position.z=Math.max(-91,Math.min(91,hero.group.position.z));
+      const speed=boost?16:10;const nextX=Math.max(-91,Math.min(91,hero.group.position.x+(-Math.sin(yaw)*forward+Math.cos(yaw)*right)*speed*dt));const nextZ=Math.max(-91,Math.min(91,hero.group.position.z+(-Math.cos(yaw)*forward-Math.sin(yaw)*right)*speed*dt));const blocked=(x,z)=>obstacles.some(o=>x>o.x-o.w/2-1&&x<o.x+o.w/2+1&&z>o.z-o.d/2-1&&z<o.z+o.d/2+1);if(!blocked(nextX,hero.group.position.z))hero.group.position.x=nextX;if(!blocked(hero.group.position.x,nextZ))hero.group.position.z=nextZ;
       if(Math.abs(forward)+Math.abs(right)>.05){hero.group.rotation.y=yaw+Math.atan2(right,forward);hero.legs.forEach((l,i)=>l.rotation.x=Math.sin(elapsed*10+i*Math.PI)*.55);hero.arms.forEach((a,i)=>a.rotation.x=Math.sin(elapsed*10+i*Math.PI)*.25);}else{hero.legs.forEach(l=>l.rotation.x*=.8);hero.arms.forEach(l=>l.rotation.x*=.8);}
       const target=new THREE.Vector3(hero.group.position.x,2.4,hero.group.position.z);
       if(perspective==='first'){
