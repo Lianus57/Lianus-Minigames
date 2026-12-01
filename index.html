@@ -17,7 +17,7 @@ main{max-width:1120px;margin:auto;padding:36px 20px 70px}.hero{padding:26px 0 34
 </section>
 <section class="room" id="room"><h2>Community-Raum</h2><div class="muted">Raumcodes werden mit dem Online-Multiplayer-Update aktiviert.</div><div class="roomrow"><input id="nick" maxlength="16" placeholder="Spielername"><button onclick="makeRoom()">RAUM ERSTELLEN</button></div><div class="roomrow"><input id="code" maxlength="6" placeholder="Raumcode"><button class="alt" onclick="joinRoom()">BEITRETEN</button></div><p class="muted" id="roommsg">Aktuell ist der Spielmodus lokal spielbar. Online-Räume kommen als nächster Schritt.</p></section></main>
 <footer>LIANUS MINIGAMES · BUILD 0.3 · MADE FOR THE COMMUNITY</footer>
-<div class="modal" id="modal"><div class="box"><div class="top"><div><div class="eyebrow" id="gametype">MINIGAME</div><h2 id="gametitle">Neon Obby</h2></div><button class="close" onclick="stopGame()">SCHLIESSEN ✕</button></div><div class="hud"><span id="objective">Erreiche das Ziel!</span><span id="score">Münzen: 0</span><span id="time">Zeit: 0.0s</span></div><div class="canvaswrap"><canvas id="game" width="850" height="430"></canvas></div><div class="help" id="help">Steuerung: ← → oder A/D bewegen · Leertaste / ↑ springen. Auf Touch: Buttons unten.</div><div class="touch"><button id="left">◀</button><button id="up">▲</button><button class="jump" id="jump">SPRINGEN / FEUER</button><button id="down">▼</button><button id="right">▶</button></div><div class="actions"><button id="placeBlock" onclick="keys.KeyQ=true;setTimeout(()=>keys.KeyQ=false,120)">BLOCK SETZEN</button><button id="craftPlanks" onclick="keys.KeyC=true;setTimeout(()=>keys.KeyC=false,120)">2 HOLZ → 4 BRETTER</button><button onclick="restart()">NOCHMAL SPIELEN</button><button class="alt" onclick="stopGame()">ZURÜCK ZUR ARCADE</button></div></div></div>
+<div class="modal" id="modal"><div class="box"><div class="top"><div><div class="eyebrow" id="gametype">MINIGAME</div><h2 id="gametitle">Neon Obby</h2></div><button class="close" onclick="stopGame()">SCHLIESSEN ✕</button></div><div class="hud"><span id="objective">Erreiche das Ziel!</span><span id="score">Münzen: 0</span><span id="time">Zeit: 0.0s</span></div><div id="royale3d" style="display:none;width:100%;height:430px;border-radius:12px;overflow:hidden;background:#142b40"></div><div class="canvaswrap" id="canvaswrap"><canvas id="game" width="850" height="430"></canvas></div><div class="help" id="help">Steuerung: ← → oder A/D bewegen · Leertaste / ↑ springen. Auf Touch: Buttons unten.</div><div class="touch"><button id="left">◀</button><button id="up">▲</button><button class="jump" id="jump">SPRINGEN / FEUER</button><button id="down">▼</button><button id="right">▶</button></div><div class="actions"><button id="placeBlock" onclick="keys.KeyQ=true;setTimeout(()=>keys.KeyQ=false,120)">BLOCK SETZEN</button><button id="craftPlanks" onclick="keys.KeyC=true;setTimeout(()=>keys.KeyC=false,120)">2 HOLZ → 4 BRETTER</button><button onclick="restart()">NOCHMAL SPIELEN</button><button class="alt" onclick="stopGame()">ZURÜCK ZUR ARCADE</button></div></div></div>
 <script>
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let mode='obby',raf=0,keys={},player,platforms,coins,hazards,camera,elapsed,won=false,lost=false,last=0;
 function launch(which){if(which==='soon'){alert('Dieses Spiel ist noch in Entwicklung. Als Nächstes bauen wir den Shooter und die Block-Welt.');return}mode=which;document.getElementById('modal').classList.add('show');document.getElementById('gametitle').textContent=which==='obby'?'Neon Obby':'Lava Run';document.getElementById('gametype').textContent=which==='obby'?'PLATTFORMER · LEVEL 1':'SURVIVAL · LAVA ESCAPE';document.getElementById('objective').textContent=which==='obby'?'Sammle Sterne und erreiche das Portal!':'Spring über die Lava und erreiche die Rettungsplattform!';document.getElementById('help').textContent='Steuerung: ← → oder A/D bewegen · Leertaste / ↑ springen. Touch: Buttons unten.';restart()}
@@ -55,36 +55,65 @@ function launch(which){
   if(which==='obby'){restart();return}
   if(which==='royale')startRoyale(); else startCraft();
 }
-function stopGame(){cancelAnimationFrame(raf);cancelAnimationFrame(extraRAF);document.getElementById('modal').classList.remove('show');keys={};}
-function startRoyale(){
-  shooter={x:425,y:215,hp:100,score:0,shots:[],drones:[],gems:[],time:90,zone:390,flash:0};
-  for(let i=0;i<8;i++)shooter.drones.push({x:70+(i*97)%710,y:50+(i*61)%320,hp:2,speed:0.65+(i%3)*.16});
-  for(let i=0;i<10;i++)shooter.gems.push({x:40+(i*79)%770,y:35+(i*43)%350,got:false});
-  document.getElementById('help').textContent='Bewegen: WASD / Pfeile · Energie abfeuern: Leertaste oder SPRINGEN. Besiege die Drohnen und bleib in der blauen Zone.';
-  document.getElementById('score').textContent='Energie: 0 · Leben: 100';
-  let prev=performance.now();
-  function frame(t){let dt=Math.min((t-prev)/16.67,2);prev=t;if(!document.getElementById('modal').classList.contains('show')||mode!=='royale')return;
-    if(shooter.hp>0&&shooter.time>0){
-      shooter.time-=dt/60;let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0),len=Math.hypot(dx,dy)||1;
-      shooter.x=Math.max(15,Math.min(835,shooter.x+dx/len*3.1*dt));shooter.y=Math.max(15,Math.min(415,shooter.y+dy/len*3.1*dt));
-      if((keys.Space||keys.KeyJ)&&t-(shooter.lastShot||0)>260){let target=shooter.drones.filter(d=>d.hp>0).sort((a,b)=>Math.hypot(a.x-shooter.x,a.y-shooter.y)-Math.hypot(b.x-shooter.x,b.y-shooter.y))[0];if(target){let a=Math.atan2(target.y-shooter.y,target.x-shooter.x);shooter.shots.push({x:shooter.x,y:shooter.y,vx:Math.cos(a)*7,vy:Math.sin(a)*7});}shooter.lastShot=t;}
-      shooter.drones.forEach(d=>{if(d.hp<=0)return;let a=Math.atan2(shooter.y-d.y,shooter.x-d.x);d.x+=Math.cos(a)*d.speed*dt;d.y+=Math.sin(a)*d.speed*dt;if(Math.hypot(d.x-shooter.x,d.y-shooter.y)<23){shooter.hp-=.22*dt;shooter.flash=5;}});
-      shooter.shots=shooter.shots.filter(b=>b.x>0&&b.x<850&&b.y>0&&b.y<430);shooter.shots.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;shooter.drones.forEach(d=>{if(d.hp>0&&Math.hypot(d.x-b.x,d.y-b.y)<17){d.hp--;b.x=-50;if(d.hp<=0)shooter.score++;}})});
-      shooter.gems.forEach(g=>{if(!g.got&&Math.hypot(g.x-shooter.x,g.y-shooter.y)<22){g.got=true;shooter.hp=Math.min(100,shooter.hp+12);shooter.score+=2;}});
-      shooter.zone=Math.max(105,390-shooter.time*2.7);if(Math.hypot(shooter.x-425,shooter.y-215)>shooter.zone)shooter.hp-=.18*dt;
+function stopGame(){cancelAnimationFrame(raf);cancelAnimationFrame(extraRAF);if(royaleCleanup){royaleCleanup();royaleCleanup=null;}document.getElementById('modal').classList.remove('show');keys={};}
+let royaleCleanup=null;
+async function startRoyale(){
+  const host=document.getElementById('royale3d');host.style.display='block';
+  document.getElementById('canvaswrap').style.display='none';
+  document.getElementById('help').textContent='WASD bewegen · Maus umsehen · Linksklick schießen · Q baut eine Wand · ESC löst Maussteuerung. Klick ins Spiel zum Start.';
+  document.getElementById('score').textContent='Leben: 100 · Materialien: 10';
+  document.getElementById('time').textContent='Überlebe die Runde!';
+  try{
+    const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+    if(mode!=='royale')return;
+    host.innerHTML='';
+    const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5f5);scene.fog=new THREE.Fog(0x9bd5f5,65,190);
+    const camera=new THREE.PerspectiveCamera(70,host.clientWidth/430,.1,300);
+    const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,430);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+    const hemi=new THREE.HemisphereLight(0xdff4ff,0x557044,2.1);scene.add(hemi);
+    const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-35,65,25);sun.castShadow=true;scene.add(sun);
+    const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+    const grass=mat(0x4d9b55),sand=mat(0xc9b879),wood=mat(0x91603b),roof=mat(0x4d647e),blue=mat(0x168cff),dark=mat(0x26374c),red=mat(0xff6a69),gold=mat(0xffd34d);
+    const ground=new THREE.Mesh(new THREE.CylinderGeometry(92,100,5,64),grass);ground.position.y=-2.5;ground.receiveShadow=true;scene.add(ground);
+    const beach=new THREE.Mesh(new THREE.CylinderGeometry(100,103,2,64),sand);beach.position.y=-4.5;scene.add(beach);
+    const water=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.MeshStandardMaterial({color:0x328fb8,roughness:.4}));water.rotation.x=-Math.PI/2;water.position.y=-5.7;scene.add(water);
+    const obstacles=[];
+    function block(x,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,h/2-0.1,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);obstacles.push({x,z,w,d});return m;}
+    for(let i=0;i<18;i++){let x=Math.sin(i*12.3)*58,z=Math.cos(i*8.7)*58;if(Math.hypot(x,z)<19)continue;
+      if(i%3===0){block(x,z,10,5,9,wood);const r=new THREE.Mesh(new THREE.ConeGeometry(7,4,4),roof);r.position.set(x,7,z);r.rotation.y=.7;scene.add(r);}
+      else {block(x,z,3,7,3,wood);let crown=new THREE.Mesh(new THREE.SphereGeometry(4.5,8,7),grass);crown.position.set(x,10,z);crown.castShadow=true;scene.add(crown);}
     }
-    const x=ctx;ctx.clearRect(0,0,850,430);ctx.fillStyle='#101d38';ctx.fillRect(0,0,850,430);
-    for(let i=0;i<30;i++){ctx.fillStyle='#ffffff0b';ctx.fillRect((i*137)%850,(i*71)%430,3,3)}
-    ctx.strokeStyle='#4aaeff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(425,215,shooter.zone,0,Math.PI*2);ctx.stroke();
-    shooter.gems.forEach(g=>{if(g.got)return;ctx.fillStyle='#ffd45c';ctx.beginPath();ctx.arc(g.x,g.y,7,0,7);ctx.fill();});
-    shooter.drones.forEach(d=>{if(d.hp<=0)return;ctx.fillStyle='#fa668c';ctx.beginPath();ctx.arc(d.x,d.y,13,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(d.x-4,d.y-2,8,4);});
-    shooter.shots.forEach(b=>{ctx.fillStyle='#67e9ff';ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.fill();});
-    ctx.fillStyle=shooter.flash>0?'#fff':'#52b9ff';ctx.beginPath();ctx.arc(shooter.x,shooter.y,14,0,7);ctx.fill();ctx.fillStyle='#eafaff';ctx.fillRect(shooter.x+4,shooter.y-4,4,4);
-    document.getElementById('score').textContent='Punkte: '+shooter.score+' · Leben: '+Math.max(0,Math.ceil(shooter.hp));
-    document.getElementById('time').textContent='Zeit: '+Math.max(0,Math.ceil(shooter.time))+'s';
-    if(shooter.hp<=0||shooter.time<=0||shooter.drones.every(d=>d.hp<=0)){ctx.fillStyle='#06101ddd';ctx.fillRect(0,0,850,430);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 34px system-ui';ctx.fillText(shooter.hp>0?'ARENA GESCHAFFT!':'GAME OVER',425,205);ctx.font='17px system-ui';ctx.fillText('Punkte: '+shooter.score+' · Drücke NOCHMAL SPIELEN',425,240);ctx.textAlign='left';return;}
-    extraRAF=requestAnimationFrame(frame);
-  }extraRAF=requestAnimationFrame(frame);
+    const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.1,4,8),blue);body.position.y=1.25;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.43,12,10),mat(0xffd0a6));head.position.y=2.35;player.add(head);scene.add(player);player.position.set(0,0,20);
+    const bots=[];const botMat=mat(0xff725e);for(let i=0;i<9;i++){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.CapsuleGeometry(.62,1.05,4,8),botMat);b.position.y=1.2;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),mat(0xf1c5a0));h.position.y=2.3;g.add(h);g.position.set(Math.sin(i*5.2)*48,0,Math.cos(i*3.1)*48);scene.add(g);bots.push({mesh:g,hp:3,alive:true});}
+    const pickups=[];for(let i=0;i<12;i++){let p=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.8),gold);p.position.set(Math.sin(i*7.7)*62,.65,Math.cos(i*4.3)*62);p.rotation.y=.5;scene.add(p);pickups.push(p);}
+    let health=100,materials=10,score=0,zone=82,seconds=150,heading=0,pitch=-.12,alive=true,buildLatch=false,lastShot=0;
+    const keys={};let locked=false;const ray=new THREE.Raycaster();
+    function onKey(e,v){keys[e.code]=v;if(v&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();}
+    const kd=e=>onKey(e,true),ku=e=>onKey(e,false);window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
+    const clickLock=()=>renderer.domElement.requestPointerLock?.();renderer.domElement.addEventListener('click',clickLock);
+    const mouse=e=>{if(document.pointerLockElement===renderer.domElement){heading-=e.movementX*.0025;pitch=Math.max(-.75,Math.min(.4,pitch-e.movementY*.0018));}};document.addEventListener('mousemove',mouse);
+    const clickShoot=e=>{if(document.pointerLockElement!==renderer.domElement||!alive)return;if(e.button!==0)return;const now=performance.now();if(now-lastShot<240)return;lastShot=now;
+      ray.setFromCamera(new THREE.Vector2(0,0),camera);const targets=bots.filter(b=>b.alive).map(b=>b.mesh.children[0]);const hits=ray.intersectObjects(targets,false);if(hits.length){const bot=bots.find(b=>b.mesh.children.includes(hits[0].object));if(bot){bot.hp--;if(bot.hp<=0){bot.alive=false;scene.remove(bot.mesh);score++;}}}
+    };renderer.domElement.addEventListener('mousedown',clickShoot);
+    function build(){if(!alive||materials<=0)return;const x=player.position.x-Math.sin(heading)*4,z=player.position.z-Math.cos(heading)*4;const wall=new THREE.Mesh(new THREE.BoxGeometry(5,3.8,.65),wood);wall.position.set(x,1.9,z);wall.rotation.y=heading;wall.castShadow=true;scene.add(wall);materials--;}
+    const qb=e=>{if(e.code==='KeyQ'&&!buildLatch){buildLatch=true;build();}};const qu=e=>{if(e.code==='KeyQ')buildLatch=false;};window.addEventListener('keydown',qb);window.addEventListener('keyup',qu);
+    let prev=performance.now();
+    function tick(now){if(mode!=='royale'||!document.getElementById('modal').classList.contains('show'))return;const dt=Math.min((now-prev)/1000,.04);prev=now;
+      if(alive){seconds-=dt;let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);let dx=(-Math.sin(heading)*f+Math.cos(heading)*s),dz=(-Math.cos(heading)*f-Math.sin(heading)*s),l=Math.hypot(dx,dz)||1;player.position.x+=dx/l*12*dt;player.position.z+=dz/l*12*dt;player.position.x=Math.max(-88,Math.min(88,player.position.x));player.position.z=Math.max(-88,Math.min(88,player.position.z));
+        bots.forEach(bot=>{if(!bot.alive)return;let vx=player.position.x-bot.mesh.position.x,vz=player.position.z-bot.mesh.position.z,d=Math.hypot(vx,vz);if(d>2.3){bot.mesh.position.x+=vx/d*2.3*dt;bot.mesh.position.z+=vz/d*2.3*dt;}else health-=8*dt;});
+        pickups.forEach(p=>{if(p.visible&&p.position.distanceTo(player.position)<2.2){p.visible=false;health=Math.min(100,health+15);materials+=2;}});
+        zone=Math.max(12,82-(150-seconds)*.42);if(Math.hypot(player.position.x,player.position.z)>zone)health-=9*dt;
+        if(health<=0||seconds<=0||bots.every(b=>!b.alive))alive=false;
+      }
+      const safe=zone;const ring=new THREE.Mesh(new THREE.TorusGeometry(safe,.28,6,100),new THREE.MeshBasicMaterial({color:0x31aaff}));ring.rotation.x=Math.PI/2;ring.position.y=.2;if(!scene.userData.ring){scene.add(ring);scene.userData.ring=ring;}else{scene.userData.ring.geometry.dispose();scene.userData.ring.geometry=ring.geometry;scene.userData.ring.position.set(0,.2,0);scene.remove(ring);}
+      const forward=new THREE.Vector3(-Math.sin(heading),Math.sin(pitch),-Math.cos(heading));const target=player.position.clone().add(new THREE.Vector3(0,1.5,0));camera.position.copy(target).add(new THREE.Vector3(Math.sin(heading)*8,4.2+pitch*3,Math.cos(heading)*8));camera.lookAt(target.clone().add(forward.multiplyScalar(8)));
+      renderer.render(scene,camera);document.getElementById('score').textContent='Leben: '+Math.max(0,Math.ceil(health))+' · Materialien: '+materials+' · KOs: '+score;document.getElementById('time').textContent='Zone: '+Math.ceil(zone)+'m · '+Math.max(0,Math.ceil(seconds))+'s';
+      if(!alive){document.getElementById('objective').textContent=health>0?'RUNDE BEENDET – KOs: '+score:'AUSGESCHIEDEN – KOs: '+score;document.exitPointerLock?.();return;}extraRAF=requestAnimationFrame(tick);
+    }
+    const resize=()=>{if(!host.clientWidth)return;camera.aspect=host.clientWidth/430;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,430);};window.addEventListener('resize',resize);
+    royaleCleanup=()=>{window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('keydown',qb);window.removeEventListener('keyup',qu);document.removeEventListener('mousemove',mouse);renderer.domElement.removeEventListener('mousedown',clickShoot);renderer.domElement.removeEventListener('click',clickLock);window.removeEventListener('resize',resize);document.exitPointerLock?.();renderer.dispose();host.innerHTML='';host.style.display='none';document.getElementById('canvaswrap').style.display='block';};
+    extraRAF=requestAnimationFrame(tick);
+  }catch(err){host.innerHTML='<div style="padding:24px;color:white">3D konnte nicht geladen werden. Bitte lade die Seite neu und prüfe deine Internetverbindung.</div>';console.error(err);}
 }
 function startCraft(){
   const W=90,H=18,S=32;let world=Array.from({length:H},()=>Array(W).fill(0)),heights=[];
