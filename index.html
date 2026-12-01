@@ -211,7 +211,16 @@ async function startRoyale(){
     const pos=terrainGeo.attributes.position;
     for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);let hill=Math.sin(x*.045)*2.8+Math.cos(z*.052)*2.5+Math.sin((x+z)*.026)*2.1;let ridge=Math.max(0,1-Math.hypot(x+35,z-38)/42)*13;pos.setY(i,hill+ridge);}
     terrainGeo.computeVertexNormals();
-    const land=new THREE.Mesh(terrainGeo,mats.grass);land.receiveShadow=true;scene.add(land);
+    // Detailed terrain: procedural ground texture plus elevation-based color variation.
+    const groundCanvas=document.createElement('canvas');groundCanvas.width=256;groundCanvas.height=256;
+    const groundCtx=groundCanvas.getContext('2d');const groundPixels=groundCtx.createImageData(256,256);
+    for(let p=0;p<groundPixels.data.length;p+=4){const n=Math.random()*30;groundPixels.data[p]=62+n;groundPixels.data[p+1]=105+n;groundPixels.data[p+2]=58+n*.45;groundPixels.data[p+3]=255;}
+    groundCtx.putImageData(groundPixels,0,0);
+    for(let i=0;i<95;i++){groundCtx.fillStyle=i%3?'rgba(26,65,39,.16)':'rgba(190,166,105,.13)';groundCtx.beginPath();groundCtx.arc(Math.random()*256,Math.random()*256,1+Math.random()*5,0,Math.PI*2);groundCtx.fill();}
+    const groundTexture=new THREE.CanvasTexture(groundCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(18,18);groundTexture.colorSpace=THREE.SRGBColorSpace;
+    const terrainColors=[];for(let i=0;i<pos.count;i++){const h=pos.getY(i);const v=THREE.MathUtils.clamp((h+2)/16,0,1);terrainColors.push(.76+v*.22,.91-v*.13,.68-v*.19);}
+    terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(terrainColors,3));
+    const land=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({map:groundTexture,color:0xffffff,vertexColors:true,roughness:1}));land.receiveShadow=true;scene.add(land);
     const ocean=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),mat(0x238bb2,.25,.2));ocean.rotation.x=-Math.PI/2;ocean.position.y=-8;scene.add(ocean);
     const beach=new THREE.Mesh(new THREE.CylinderGeometry(106,111,3,96),mats.sand);beach.position.y=-6;scene.add(beach);
     // Far mountains and layered clouds create a deep horizon.
@@ -282,6 +291,26 @@ async function startRoyale(){
     for(let i=0;i<8;i++){const a=i*Math.PI/4,beacon=new THREE.Group(),stem=cube(.18,5,.18,steel);stem.position.y=2.5;beacon.add(stem);const glow=sphere(.48,new THREE.MeshStandardMaterial({color:0x5be2ff,emissive:0x1a9dff,emissiveIntensity:2}));glow.position.y=5.1;beacon.add(glow);beacon.position.set(Math.cos(a)*25,0,Math.sin(a)*25);scene.add(beacon);}
     for(let i=0;i<420;i++){const x=Math.sin(i*12.989)*94,z=Math.cos(i*78.233)*94;if(Math.hypot(x,z)<16||obstacles.some(o=>Math.abs(x-o.x)<o.w/2+2&&Math.abs(z-o.z)<o.d/2+2))continue;const tuft=new THREE.Group();for(let j=0;j<3;j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.12,.75+(i%3)*.12,4),i%4?mats.grass2:mats.leaf);blade.position.set((j-1)*.18,.34,0);blade.rotation.z=(j-1)*-.28;tuft.add(blade);}tuft.position.set(x,0,z);scene.add(tuft);}
     for(let i=0;i<24;i++){const a=i*Math.PI*2/24,r=96+(i%3)*2,b=new THREE.Mesh(new THREE.DodecahedronGeometry(3+(i%4),1),mats.rock);b.position.set(Math.cos(a)*r,-1.2,Math.sin(a)*r);b.scale.y=1.5;b.rotation.set(i*.3,i*.7,i*.2);b.castShadow=true;scene.add(b);}
+    // SHADOWZONE landmark pass: a crashed dropship, fortified checkpoint and illuminated perimeter.
+    const wreck=new THREE.Group();
+    const hull=cube(18,3.8,8,steel);hull.position.y=4.2;hull.rotation.z=-.12;hull.castShadow=true;wreck.add(hull);
+    const cockpit=new THREE.Mesh(new THREE.SphereGeometry(3.1,16,12,0,Math.PI*2,0,Math.PI/2),glass);cockpit.position.set(7,5.1,0);cockpit.rotation.z=-.4;wreck.add(cockpit);
+    for(let side of [-1,1]){const wing=cube(10,.65,3.2,steelLight);wing.position.set(-2,3.5,side*5.2);wing.rotation.z=side*.09;wreck.add(wing);const engine=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.15,3.6,12),steel);engine.rotation.x=Math.PI/2;engine.position.set(-7,4,side*2.7);wreck.add(engine);const flame=sphere(.72,new THREE.MeshStandardMaterial({color:0x32d9ff,emissive:0x078acb,emissiveIntensity:2.8}));flame.position.set(-9,4,side*2.7);wreck.add(flame);}
+    const wreckStripe=cube(8,.12,8,yellow);wreckStripe.position.set(-1,6.18,0);wreck.add(wreckStripe);wreck.position.set(38,0,66);wreck.rotation.y=-.45;wreck.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(wreck);
+    for(let i=0;i<6;i++){const debris=cube(2.2,.6,1.5,i%2?steel:yellow);debris.position.set(27+i*3,.5,59+(i%3)*5);debris.rotation.y=i*1.7;debris.rotation.z=i*.13;debris.castShadow=true;scene.add(debris);}
+    const checkpoint=new THREE.Group();
+    const gateL=cube(.8,8,.8,steel);gateL.position.set(-6,4,0);checkpoint.add(gateL);
+    const gateR=gateL.clone();gateR.position.x=6;checkpoint.add(gateR);
+    const gateTop=cube(13,.8,.9,steelLight);gateTop.position.y=8;checkpoint.add(gateTop);
+    const gateSign=cube(5,1.25,.25,mats.dark);gateSign.position.set(0,7.1,.55);checkpoint.add(gateSign);
+    const gateText=cube(3.8,.12,.08,mats.cyan);gateText.position.set(0,7.15,.72);checkpoint.add(gateText);
+    for(let side of [-1,1]){const beacon=new THREE.PointLight(0x36cfff,24,20);beacon.position.set(side*6,7,0);checkpoint.add(beacon);}
+    checkpoint.position.set(70,0,-5);checkpoint.rotation.y=-.5;scene.add(checkpoint);
+    // More convincing atmosphere: layered sky, distant haze and soft blue POI lighting.
+    const skyCanvas=document.createElement('canvas');skyCanvas.width=4;skyCanvas.height=256;const skyCtx=skyCanvas.getContext('2d');
+    const skyGrad=skyCtx.createLinearGradient(0,0,0,256);skyGrad.addColorStop(0,'#17345f');skyGrad.addColorStop(.48,'#4e8fb3');skyGrad.addColorStop(1,'#c7d9d2');skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,4,256);
+    const skyTexture=new THREE.CanvasTexture(skyCanvas);
+    const skyDome=new THREE.Mesh(new THREE.SphereGeometry(430,32,24),new THREE.MeshBasicMaterial({map:skyTexture,side:THREE.BackSide,depthWrite:false}));scene.add(skyDome);
     const ui=document.createElement('div');ui.style.cssText='position:absolute;inset:0;pointer-events:none;color:white;font:700 12px system-ui;text-shadow:0 2px 6px #00101e;';
     ui.innerHTML='<div id="rDamage" style="position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .12s;background:radial-gradient(ellipse at center,transparent 35%,#ff263b99 100%);box-shadow:inset 0 0 75px #ff263b99"></div><div id="rCrosshair" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:400;color:#e9fbff;opacity:.85;text-shadow:0 0 12px #42caff">+</div><div style="position:absolute;top:14px;left:14px;padding:12px 15px;background:#071727c9;border:1px solid #ffffff35;border-radius:12px"><div style="font-size:10px;letter-spacing:2px;color:#7fe4ff">LIANUS GAME STUDIOS</div><div style="font-size:21px;font-weight:1000;letter-spacing:1px">ISLAND ZERO</div><div style="font-size:10px;color:#d4e7f2">SOLO · TRAINING ISLAND</div></div><div style="position:absolute;top:14px;right:14px;padding:11px 15px;background:#071727c9;border:1px solid #ffffff35;border-radius:12px;text-align:right"><div style="font-size:10px;color:#8ce7ff;letter-spacing:1px">PLAYERS LEFT</div><b id="rLeft" style="font-size:24px">08</b><div style="font-size:10px;color:#d7e7f2">ELIMS <span id="rKills">00</span></div></div><div style="position:absolute;bottom:15px;left:15px;width:210px;padding:12px;background:#071727d9;border:1px solid #ffffff35;border-radius:12px"><div style="display:flex;justify-content:space-between"><span>SHIELD</span><b id="rShield">100</b></div><div style="height:8px;background:#294357;border-radius:9px;margin:5px 0 9px;overflow:hidden"><div id="rShieldBar" style="height:100%;width:100%;background:linear-gradient(90deg,#14b9ff,#8cecff)"></div></div><div style="display:flex;justify-content:space-between"><span>ENERGY</span><b id="rEnergy">100</b></div><div style="height:8px;background:#294357;border-radius:9px;margin-top:5px;overflow:hidden"><div id="rEnergyBar" style="height:100%;width:100%;background:linear-gradient(90deg,#20d58b,#a1f7c7)"></div></div></div><div style="position:absolute;bottom:15px;right:15px;padding:11px 14px;background:#071727d9;border:1px solid #ffffff35;border-radius:12px;text-align:right"><div style="font-size:10px;color:#8ce7ff">SAFE AREA</div><b id="rZone" style="font-size:20px">82 m</b></div><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:23px;font-weight:300">+</div>';
     host.appendChild(ui);
