@@ -211,6 +211,12 @@ async function startRoyale(){
     const pos=terrainGeo.attributes.position;
     for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);let hill=Math.sin(x*.045)*2.8+Math.cos(z*.052)*2.5+Math.sin((x+z)*.026)*2.1;let ridge=Math.max(0,1-Math.hypot(x+35,z-38)/42)*13;pos.setY(i,hill+ridge);}
     terrainGeo.computeVertexNormals();
+    // Keep characters standing on the same height field used by the terrain mesh.
+    function terrainHeightAt(x,z){
+      const hill=Math.sin(x*.045)*2.8+Math.cos(z*.052)*2.5+Math.sin((x+z)*.026)*2.1;
+      const ridge=Math.max(0,1-Math.hypot(x+35,z-38)/42)*13;
+      return hill+ridge;
+    }
     // Detailed terrain: procedural ground texture plus elevation-based color variation.
     const groundCanvas=document.createElement('canvas');groundCanvas.width=256;groundCanvas.height=256;
     const groundCtx=groundCanvas.getContext('2d');const groundPixels=groundCtx.createImageData(256,256);
@@ -272,8 +278,8 @@ async function startRoyale(){
       const pack=cube(.82,1.05,.42,mats.dark);pack.position.set(0,2.36,-.5);g.add(pack);const packTop=cube(.9,.2,.48,mats.gold);packTop.position.set(0,2.88,-.5);g.add(packTop);const packLight=cube(.34,.3,.08,accent);packLight.position.set(0,2.42,-.73);g.add(packLight);
       const arms=[],legs=[];for(let side of [-1,1]){const shoulder=cube(.62,.42,.68,primary);shoulder.position.set(side*.78,2.82,0);shoulder.rotation.z=side*.12;g.add(shoulder);const shoulderMark=cube(.38,.09,.7,accent);shoulderMark.position.set(side*.78,3.02,0);g.add(shoulderMark);const arm=cube(.34,1.15,.38,primary);arm.position.set(side*.78,2.25,0);arm.userData.pivotY=2.78;arm.castShadow=true;g.add(arm);arms.push(arm);const glove=cube(.38,.3,.4,mats.dark);glove.position.set(side*.8,1.63,.02);g.add(glove);const leg=cube(.48,1.1,.52,mats.dark);leg.position.set(side*.3,.75,0);leg.castShadow=true;g.add(leg);const thigh=cube(.5,.42,.56,primary);thigh.position.set(side*.3,1.12,.02);g.add(thigh);legs.push(leg);const knee=cube(.34,.3,.12,accent);knee.position.set(side*.3,.83,.27);g.add(knee);const boot=cube(.52,.25,.72,mats.dark);boot.position.set(side*.3,.18,.12);g.add(boot);}
       const glow=sphere(.18,accent);glow.position.set(0,2.25,.4);g.add(glow);return {group:g,arms,legs};}
-    const hero=makeHero(mats.blue,mats.cyan);scene.add(hero.group);hero.group.position.set(0,0,42);
-    const bots=[];for(let i=0;i<7;i++){const h=makeHero(i%2?mats.red:mats.gold,mats.white);h.group.position.set(Math.sin(i*8)*65,0,Math.cos(i*8)*65);scene.add(h.group);bots.push({...h,hp:100,alive:true,phase:i*2});}
+    const hero=makeHero(mats.blue,mats.cyan);scene.add(hero.group);hero.group.position.set(0,terrainHeightAt(0,42)+.12,42);
+    const bots=[];for(let i=0;i<7;i++){const h=makeHero(i%2?mats.red:mats.gold,mats.white);const bx=Math.sin(i*8)*65,bz=Math.cos(i*8)*65;h.group.position.set(bx,terrainHeightAt(bx,bz)+.12,bz);scene.add(h.group);bots.push({...h,hp:100,alive:true,phase:i*2});}
     const enemyShots=[];const enemyShotMat=new THREE.MeshBasicMaterial({color:0xff9a62});const enemyShotGeo=new THREE.SphereGeometry(.22,8,8);
     // Energy pickups and a luminous shrinking arena ring.
     const pickups=[];for(let i=0;i<22;i++){const p=new THREE.Group();const core=sphere(.55,mats.gold);p.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.09,8,24),mats.cyan);ring.rotation.x=Math.PI/2;p.add(ring);p.position.set(Math.sin(i*9.1)*75,1.1,Math.cos(i*7.7)*75);scene.add(p);pickups.push(p);}
@@ -408,11 +414,11 @@ async function startRoyale(){
     function tick(now){if(mode!=='royale'||dead)return;const dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
       let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveY,right=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveX;
       const len=Math.hypot(forward,right)||1;forward/=len;right/=len;
-      const speed=boost?16:10;const nextX=Math.max(-91,Math.min(91,hero.group.position.x+(-Math.sin(yaw)*forward+Math.cos(yaw)*right)*speed*dt));const nextZ=Math.max(-91,Math.min(91,hero.group.position.z+(-Math.cos(yaw)*forward-Math.sin(yaw)*right)*speed*dt));const blocked=(x,z)=>obstacles.some(o=>x>o.x-o.w/2-1&&x<o.x+o.w/2+1&&z>o.z-o.d/2-1&&z<o.z+o.d/2+1);if(!blocked(nextX,hero.group.position.z))hero.group.position.x=nextX;if(!blocked(hero.group.position.x,nextZ))hero.group.position.z=nextZ;
+      const speed=boost?16:10;const nextX=Math.max(-91,Math.min(91,hero.group.position.x+(-Math.sin(yaw)*forward+Math.cos(yaw)*right)*speed*dt));const nextZ=Math.max(-91,Math.min(91,hero.group.position.z+(-Math.cos(yaw)*forward-Math.sin(yaw)*right)*speed*dt));const blocked=(x,z)=>obstacles.some(o=>x>o.x-o.w/2-1&&x<o.x+o.w/2+1&&z>o.z-o.d/2-1&&z<o.z+o.d/2+1);if(!blocked(nextX,hero.group.position.z))hero.group.position.x=nextX;if(!blocked(hero.group.position.x,nextZ))hero.group.position.z=nextZ;hero.group.position.y=terrainHeightAt(hero.group.position.x,hero.group.position.z)+.12;
       if(Math.abs(forward)+Math.abs(right)>.05){hero.group.rotation.y=yaw+Math.atan2(right,forward);hero.legs.forEach((l,i)=>l.rotation.x=Math.sin(elapsed*10+i*Math.PI)*.55);hero.arms.forEach((a,i)=>a.rotation.x=Math.sin(elapsed*10+i*Math.PI)*.25);}else{hero.legs.forEach(l=>l.rotation.x*=.8);hero.arms.forEach(l=>l.rotation.x*=.8);}
-      const target=new THREE.Vector3(hero.group.position.x,2.4,hero.group.position.z);
+      const target=new THREE.Vector3(hero.group.position.x,hero.group.position.y+2.4,hero.group.position.z);
       if(perspective==='first'){
-        const eye=new THREE.Vector3(hero.group.position.x,3.35,hero.group.position.z);
+        const eye=new THREE.Vector3(hero.group.position.x,hero.group.position.y+3.35,hero.group.position.z);
         camera.position.copy(eye);
         camera.rotation.order='YXZ';
         camera.rotation.y=yaw;
@@ -422,7 +428,7 @@ async function startRoyale(){
         camera.position.set(target.x+Math.sin(yaw)*dist,target.y+3.1+pitch*4,target.z+Math.cos(yaw)*dist);
         camera.lookAt(target.x-Math.sin(yaw)*2,target.y+pitch*2,target.z-Math.cos(yaw)*2);
       }
-      bots.forEach((b,i)=>{if(!b.alive)return;const dx=hero.group.position.x-b.group.position.x,dz=hero.group.position.z-b.group.position.z,d=Math.hypot(dx,dz);if(d>3){b.group.position.x+=dx/d*dt*(1.3+i%3*.25);b.group.position.z+=dz/d*dt*(1.3+i%3*.25);b.group.rotation.y=Math.atan2(dx,dz);b.legs.forEach((l,j)=>l.rotation.x=Math.sin(elapsed*6+b.phase+j*Math.PI)*.35);}if(d<2.1)shield=Math.max(0,shield-dt*7);b.cooldown=(b.cooldown||.5)-dt;if(d<34&&d>4&&b.cooldown<=0){const start=new THREE.Vector3(b.group.position.x,2.45,b.group.position.z),target=new THREE.Vector3(hero.group.position.x,2.1,hero.group.position.z),velocity=target.sub(start).normalize().multiplyScalar(23);const shot=new THREE.Mesh(enemyShotGeo,enemyShotMat);shot.position.copy(start);scene.add(shot);enemyShots.push({mesh:shot,velocity,life:2.2});b.cooldown=1.35+(i%3)*.22;b.arms.forEach(a=>a.rotation.x=-.8);}});
+      bots.forEach((b,i)=>{if(!b.alive)return;const dx=hero.group.position.x-b.group.position.x,dz=hero.group.position.z-b.group.position.z,d=Math.hypot(dx,dz);if(d>3){b.group.position.x+=dx/d*dt*(1.3+i%3*.25);b.group.position.z+=dz/d*dt*(1.3+i%3*.25);b.group.position.y=terrainHeightAt(b.group.position.x,b.group.position.z)+.12;b.group.rotation.y=Math.atan2(dx,dz);b.legs.forEach((l,j)=>l.rotation.x=Math.sin(elapsed*6+b.phase+j*Math.PI)*.35);}if(d<2.1)shield=Math.max(0,shield-dt*7);b.cooldown=(b.cooldown||.5)-dt;if(d<34&&d>4&&b.cooldown<=0){const start=new THREE.Vector3(b.group.position.x,2.45,b.group.position.z),target=new THREE.Vector3(hero.group.position.x,2.1,hero.group.position.z),velocity=target.sub(start).normalize().multiplyScalar(23);const shot=new THREE.Mesh(enemyShotGeo,enemyShotMat);shot.position.copy(start);scene.add(shot);enemyShots.push({mesh:shot,velocity,life:2.2});b.cooldown=1.35+(i%3)*.22;b.arms.forEach(a=>a.rotation.x=-.8);}});
       for(let i=enemyShots.length-1;i>=0;i--){const shot=enemyShots[i];shot.mesh.position.addScaledVector(shot.velocity,dt);shot.life-=dt;if(shot.mesh.position.distanceTo(new THREE.Vector3(hero.group.position.x,2.1,hero.group.position.z))<1.15){shield=Math.max(0,shield-13);const damage=document.getElementById('rDamage');if(damage){damage.style.opacity='.85';setTimeout(()=>{damage.style.opacity='0';},170);}scene.remove(shot.mesh);enemyShots.splice(i,1);continue;}if(shot.life<=0){scene.remove(shot.mesh);enemyShots.splice(i,1);}}
       if(elapsed>15)zoneRadius=Math.max(18,82-(elapsed-15)*.35);zone.scale.setScalar(zoneRadius/82);const outside=Math.hypot(hero.group.position.x,hero.group.position.z)>zoneRadius;if(outside)shield=Math.max(0,shield-dt*4);
       pickups.forEach(p=>{p.rotation.y+=dt*1.4;p.position.y=1.1+Math.sin(elapsed*2+p.position.x)*.22;if(p.visible&&p.position.distanceTo(hero.group.position)<2.2){p.visible=false;energy=Math.min(100,energy+18);shield=Math.min(100,shield+8);}});
