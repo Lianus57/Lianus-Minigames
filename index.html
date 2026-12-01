@@ -284,6 +284,13 @@ async function startRoyale(){
  ell(0,3.72,-.015,.4,.28,.36,dark);const brim=cube(.82,.09,.58,metal);brim.position.set(0,3.61,.12);g.add(brim);
  const visor=cube(.48,.075,.035,mat(0x172b37,.28,.45));visor.position.set(0,3.48,.3);g.add(visor);
  const pack=cube(.62,.85,.3,dark);pack.position.set(0,2.35,-.34);g.add(pack);const packTop=cube(.5,.2,.34,metal);packTop.position.set(0,2.83,-.34);g.add(packTop);
+ // Layered tactical vest, fabric straps, utility pockets and shoulder protection.
+ const vestFront=cube(.82,.92,.16,metal);vestFront.position.set(0,2.38,.43);g.add(vestFront);
+ for(let row=0;row<2;row++)for(let side of [-1,1]){const pouch=cube(.25,.22,.13,row?dark:metal);pouch.position.set(side*.24,2.17+row*.34,.54);g.add(pouch);}
+ for(let side of [-1,1]){const strap=cube(.13,.82,.08,metal);strap.position.set(side*.31,2.42,.35);strap.rotation.z=side*-.12;g.add(strap);}
+ const collar=new THREE.Mesh(new THREE.TorusGeometry(.2,.07,8,18),dark);collar.position.set(0,2.96,0);collar.rotation.x=Math.PI/2;g.add(collar);
+ // Subtle facial features beneath the helmet.
+ for(let side of [-1,1]){const eye=ell(side*.13,3.47,.292,.035,.025,.018,dark);const brow=cube(.12,.035,.035,dark);brow.position.set(side*.13,3.53,.29);g.add(brow);}
  const arms=[],legs=[];
  for(let side of [-1,1]){
   ell(side*.66,2.72,0,.29,.31,.29,primary);const arm=limb(side*.72,2.25,0,.2,.24,.82,primary,side*.08);ell(side*.74,1.86,.015,.19,.2,.2,dark);ell(side*.74,1.68,.06,.15,.17,.14,boots);arms.push(arm);
