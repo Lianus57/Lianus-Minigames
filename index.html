@@ -193,7 +193,7 @@ async function startRoyale(){
     ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stickArea.addEventListener(ev,resetStick));
     const aimArea=touch.querySelector('#rAimArea'),aimKnob=touch.querySelector('#rAim');
     aimArea.addEventListener('pointerdown',e=>{e.preventDefault();aimPointer=e.pointerId;aimArea.setPointerCapture(e.pointerId);updateAim(e);});
-    function updateAim(e){const r=aimArea.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(46,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx);aimKnob.style.transform='translate('+Math.cos(ang)*len+'px,'+Math.sin(ang)*len+'px)';yaw-=Math.cos(ang)*len/46*.055;pitch=Math.max(-.08,Math.min(.72,pitch+Math.sin(ang)*len/46*.035);}
+    function updateAim(e){const r=aimArea.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(46,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx);aimKnob.style.transform='translate('+Math.cos(ang)*len+'px,'+Math.sin(ang)*len+'px)';yaw-=Math.cos(ang)*len/46*.055;pitch=Math.max(-.08,Math.min(.72,pitch+Math.sin(ang)*len/46*.035));}
     aimArea.addEventListener('pointermove',e=>{if(e.pointerId===aimPointer)updateAim(e);});
     function resetAim(){aimPointer=null;aimKnob.style.transform='translate(0,0)';}
     ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>aimArea.addEventListener(ev,resetAim));
